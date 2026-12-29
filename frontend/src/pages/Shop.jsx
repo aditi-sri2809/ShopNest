@@ -5,6 +5,7 @@ import '../styles/product.css';
 const Shop = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
 
   useEffect(() => {
@@ -12,9 +13,10 @@ const Shop = () => {
       try {
         const res = await fetch('/api/products');
         const data = await res.json();
+        if (!res.ok || !Array.isArray(data)) throw new Error(data.message || 'Products unavailable');
         setProducts(data);
       } catch (error) {
-        console.error(error);
+        setError('Products are temporarily unavailable. Please try again later.');
       } finally {
         setLoading(false);
       }
@@ -36,6 +38,8 @@ const Shop = () => {
       />
       {loading ? (
         <div>Loading...</div>
+      ) : error ? (
+        <p role="alert">{error}</p>
       ) : (
         <div className="product-grid">
           {filteredProducts.map((product) => (

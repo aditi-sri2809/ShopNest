@@ -15,9 +15,9 @@ const OrderSuccess = () => {
 
   return (
     <div style={containerStyle}>
-      <h2 style={{ fontSize: '2.5rem', marginBottom: '20px', color: '#10b981' }}>Payment Successful!</h2>
+      <h2 style={{ fontSize: '2.5rem', marginBottom: '20px', color: '#10b981' }}>Demo Order Placed!</h2>
       <p style={{ color: '#a1a1aa', fontSize: '1.2rem', marginBottom: '40px' }}>
-        Thank you for your order. We have securely received your payment and will process your shipment shortly.
+        Your test order has been saved. No payment was collected and no shipment will be made.
       </p>
       <Link to="/shop" className="btn">Continue Shopping</Link>
     </div>

@@ -56,7 +56,7 @@ const AdminDashboard = () => {
   return (
     <div style={{ padding: '20px', maxWidth: '1000px', margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '5px' }}>
-        <img src="/ShopNestLogo.png" alt="Logo" style={{ height: '40px', width: '40px', borderRadius: '8px', objectFit: 'cover', filter: 'drop-shadow(0 0px 10px rgba(249, 115, 22, 0.3))' }} />
+        <span aria-hidden="true" style={{ display: 'inline-grid', placeItems: 'center', width: '40px', height: '40px', borderRadius: '8px', background: '#f97316', color: '#111', fontWeight: 800 }}>S</span>
         <h2 style={{ margin: 0 }}>Admin Dashboard</h2>
       </div>
       <p style={{ color: '#a1a1aa', marginBottom: '30px', fontSize: '1.1rem' }}>Welcome back, <span style={{color: '#fff'}}>{user?.name}</span></p>

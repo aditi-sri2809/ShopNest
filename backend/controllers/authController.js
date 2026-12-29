@@ -15,6 +15,8 @@ const generateToken = (id) => {
 // Register a User
 const registerUser = async (req, res) => {
     const { name, email, password } = req.body;
+    if (!process.env.JWT_SECRET) return res.status(503).json({ message: 'Authentication is not configured' });
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !name.trim() || !email.includes('@') || password.length < 6 || password.length > 72) return res.status(400).json({ message: 'Provide a name, email, and password between 6 and 72 characters' });
 
     try {
         const existingUser = await User.findOne({ email });
@@ -72,6 +74,7 @@ const registerUser = async (req, res) => {
 // Login User
 const loginUser = async (req, res) => {
     const { email, password } = req.body;
+    if (!process.env.JWT_SECRET) return res.status(503).json({ message: 'Authentication is not configured' });
 
     try {
         const user = await User.findOne({ email });

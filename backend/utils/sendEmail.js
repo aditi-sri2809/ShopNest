@@ -1,6 +1,7 @@
 const nodemailer =  require('nodemailer');
 
 const sendEmail = async ( to, subject, text) => {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return;
     try{
         const transporter = nodemailer.createTransport({
             service: 'Gmail',
@@ -18,7 +19,7 @@ const sendEmail = async ( to, subject, text) => {
         await transporter.sendMail(mailOptions);
     }
     catch(error) {
-        console.error('Error sending email:', error);
+        console.error('Error sending email:', error.message);
     }
 };
 module.exports = sendEmail;

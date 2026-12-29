@@ -18,7 +18,7 @@ const Navbar = () => {
     <nav className="navbar">
       <div className="navbar-brand">
         <Link to="/">
-          <img src="/ShopNestLogo.png" alt="ShopNest" style={{ height: '36px', width: '36px', borderRadius: '8px', objectFit: 'cover', filter: 'drop-shadow(0 2px 8px rgba(249, 115, 22, 0.35))' }} />
+          <span aria-hidden="true" style={{ display: 'inline-grid', placeItems: 'center', width: '36px', height: '36px', borderRadius: '8px', background: '#f97316', color: '#111', fontWeight: 800 }}>S</span>
           ShopNest
         </Link>
       </div>

@@ -1,6 +1,9 @@
 
 const Product = require("../model/Product");
 const cloudinary = require("../config/cloudinary");
+const uploadImage = (file) => new Promise((resolve, reject) => {
+    cloudinary.uploader.upload_stream({ resource_type: "image", folder: "shopnest" }, (error, result) => error ? reject(error) : resolve(result)).end(file.buffer);
+});
 
 // Get all products
 const getProducts = async (req, res) => {
@@ -39,7 +42,7 @@ const createProduct = async (req, res) => {
         let imageUrl = "";
 
         if (req.file) {
-            const result = await cloudinary.uploader.upload(req.file.path);
+            const result = await uploadImage(req.file);
             imageUrl = result.secure_url;
         }
 
@@ -82,7 +85,7 @@ const updateProduct = async (req, res) => {
         product.stock = stock ?? product.stock;
 
         if (req.file) {
-            const result = await cloudinary.uploader.upload(req.file.path);
+            const result = await uploadImage(req.file);
             product.imageUrl = result.secure_url;
         }
 

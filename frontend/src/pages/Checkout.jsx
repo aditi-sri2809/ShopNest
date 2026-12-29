@@ -9,136 +9,55 @@ const Checkout = () => {
   const cartItems = useSelector((state) => state.cart.cartItems);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const [address, setAddress] = useState({
-    fullName: '', street: '', city: '', postalCode: '', country: ''
-  });
-
+  const [address, setAddress] = useState({ fullName: '', street: '', city: '', state: '', zipCode: '', country: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const totalPrice = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
-
-  const handlePayment = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) return navigate('/login');
+    if (!cartItems.length || busy) return;
+    setBusy(true);
+    setError('');
     try {
-      const orderRes = await fetch('/api/payment/order', {
+      const response = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: totalPrice })
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify({
+          items: cartItems.map(item => ({ productId: item.productId, quantity: item.qty })),
+          address,
+          demo: true
+        })
       });
-      const orderData = await orderRes.json();
-
-      if (!orderRes.ok) {
-        // Razorpay unconfigured exception handler
-        const fallback = window.confirm("Razorpay keys unconfigured on backend. Use Student Bypass Mode to place test order?");
-        if (fallback) {
-          return bypassPayment();
-        } else {
-          return alert("Payment failed to initialize");
-        }
-      }
-
-      const options = {
-        key: 'rzp_test_dummykey123', // Student dummy fallback
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: 'ShopNest',
-        description: 'Test Transaction',
-        order_id: orderData.id,
-        handler: async function (response) {
-          const verifyRes = await fetch('/api/payment/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(response)
-          });
-          if (verifyRes.ok) {
-            const saveOrderRes = await fetch('/api/orders', {
-              method: 'POST',
-              headers: { 
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${user.token}`
-              },
-              body: JSON.stringify({
-                items: cartItems,
-                totalAmount: totalPrice,
-                address,
-                paymentId: response.razorpay_payment_id
-              })
-            });
-
-            if (saveOrderRes.ok) {
-              dispatch(clearCart());
-              navigate('/ordersuccess');
-            } else {
-              alert('Order saving failed');
-            }
-          } else {
-            alert('Payment verification failed');
-          }
-        },
-        prefill: {
-          name: address.fullName,
-          email: user?.email,
-          contact: '9999999999'
-        },
-        theme: {
-          color: '#f97316'
-        }
-      };
-      
-      const rzp1 = new window.Razorpay(options);
-      rzp1.open();
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const bypassPayment = async () => {
-    const saveOrderRes = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${user.token}`
-      },
-      body: JSON.stringify({
-        items: cartItems,
-        totalAmount: totalPrice,
-        address,
-        paymentId: 'bypass_txn_' + Date.now()
-      })
-    });
-    if (saveOrderRes.ok) {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Unable to place demo order');
       dispatch(clearCart());
       navigate('/ordersuccess');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
     }
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!user) {
-      alert("Please login first");
-      navigate('/login');
-      return;
-    }
-    handlePayment();
   };
 
   return (
     <div className="checkout-container">
-      <h2>Checkout</h2>
+      <h2>Demo Checkout</h2>
+      <p>Portfolio demo — use fictional shipping details. No payment is collected or goods shipped.</p>
       <div className="checkout-content">
         <form onSubmit={handleSubmit} className="shipping-form">
           <h3>Shipping Address</h3>
-          <input type="text" placeholder="Full Name" required value={address.fullName} onChange={(e) => setAddress({...address, fullName: e.target.value})} />
-          <input type="text" placeholder="Street" required value={address.street} onChange={(e) => setAddress({...address, street: e.target.value})} />
-          <input type="text" placeholder="City" required value={address.city} onChange={(e) => setAddress({...address, city: e.target.value})} />
-          <input type="text" placeholder="Postal Code" required value={address.postalCode} onChange={(e) => setAddress({...address, postalCode: e.target.value})} />
-          <input type="text" placeholder="Country" required value={address.country} onChange={(e) => setAddress({...address, country: e.target.value})} />
+          {Object.entries({fullName:'Full Name',street:'Street',city:'City',state:'State',zipCode:'Postal Code',country:'Country'}).map(([key,label]) => (
+            <input key={key} type="text" placeholder={label} required maxLength={200} value={address[key]} onChange={e => setAddress({...address,[key]:e.target.value})} />
+          ))}
           <div className="checkout-summary">
-            <h4>Total to Pay: ₹{totalPrice.toFixed(2)}</h4>
-            <button type="submit" className="btn">Pay Now</button>
+            <h4>Demo Total: ₹{totalPrice.toFixed(2)}</h4>
+            {error && <p role="alert">{error}</p>}
+            <button type="submit" className="btn" disabled={busy || !cartItems.length}>{busy ? 'Placing order...' : 'Place Demo Order'}</button>
           </div>
         </form>
       </div>
     </div>
   );
 };
-
 export default Checkout;

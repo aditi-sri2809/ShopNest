@@ -1,13 +1,19 @@
-const mongoose =  require('mongoose');
+const mongoose = require('mongoose');
+
+let connection;
 const connectDB = async () => {
-    try {
-        const conn = await mongoose.connect(process.env.MONGO_URI);
-        console.log('MongoDB is successfully connected' );
+    if (mongoose.connection.readyState === 1 && connection) return connection;
+    if (mongoose.connection.readyState === 0) connection = undefined;
+    const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+    if (!uri) throw new Error('MongoDB connection is not configured');
+    if (!connection) {
+        connection = mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 })
+            .then(async () => {
+                if (process.env.SEED_DEMO_PRODUCTS === 'true') await require('../utils/seedProducts')();
+                return mongoose.connection;
+            })
+            .catch((err) => { connection = undefined; throw err; });
     }
-    catch(error)
-    {
-        console.error('MongoDB  connection failed:', error.message);
-        process.exit(1);
-    }
+    return connection;
 };
 module.exports = connectDB;
