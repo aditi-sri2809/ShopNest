@@ -4,7 +4,14 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(
-    localStorage.getItem('userInfo') ? JSON.parse(localStorage.getItem('userInfo')) : null
+    () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('userInfo'));
+        if (saved?.verified && saved?.token) return saved;
+      } catch { /* ignore invalid or legacy session */ }
+      localStorage.removeItem('userInfo');
+      return null;
+    }
   );
 
   const login = (userData) => {

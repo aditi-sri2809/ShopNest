@@ -73,3 +73,12 @@
 .auth-form a:hover {
   text-decoration: underline;
 }
+/* Email verification */
+.auth-form .auth-error { color: #fca5a5; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.auth-form .auth-success { color: #86efac; font-size: .9rem; line-height: 1.5; }
+.auth-form button:disabled { opacity: .55; cursor: not-allowed; }
+.otp-mark { display: grid; place-items: center; margin: 0 auto 14px; width: 54px; height: 54px; border-radius: 14px; background: rgba(249,115,22,.12); color:#f97316; font-size: 28px; }
+.otp-label { display: block; text-align: left; color: #d4d4d8; font-size: .9rem; margin: 12px 0 8px; }
+.auth-form .otp-input { text-align: center; letter-spacing: .4em; font-size: 1.65rem; font-variant-numeric: tabular-nums; padding-left: .8em; }
+.otp-email { color: #fafafa; overflow-wrap: anywhere; }
+.otp-resend { border: 0; background: transparent; color: #f97316; cursor: pointer; width: 100%; padding: 12px; font-weight: 600; }

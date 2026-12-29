@@ -1,17 +1,21 @@
-import React, { useState, useContext } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
+import { saveVerification } from '../utils/verificationSession';
 import '../styles/auth.css';
 
 const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login } = useContext(AuthContext);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError('');
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
@@ -19,31 +23,32 @@ const Register = () => {
         body: JSON.stringify({ name, email, password })
       });
       const data = await res.json();
-      if (res.ok) {
-        alert('Registration successful! Your demo account is ready.');
-        login(data);
-        navigate('/');
+      if (res.ok && data.requiresVerification) {
+        saveVerification(data);
+        navigate('/verify-email');
       } else {
-        alert(data.message);
+        setError(data.message || 'Registration failed. Please try again.');
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      setError('Could not reach ShopNest. Please try again.');
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
     <div className="auth-container">
       <form onSubmit={handleSubmit} className="auth-form">
-        <h2>Register</h2>
-        <p>Portfolio demo — use fictional details and a unique password.</p>
-        <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        <button type="submit" className="btn">Register</button>
+        <h2>Create account</h2>
+        <p>Use a valid email to receive your verification code. ShopNest is a portfolio demo; no payment is collected.</p>
+        <input aria-label="Full name" type="text" placeholder="Full Name" autoComplete="name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} required />
+        <input aria-label="Email" type="email" placeholder="Email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input aria-label="Password" type="password" placeholder="Password (at least 8 characters)" autoComplete="new-password" minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} required />
+        {error && <p role="alert" className="auth-error">{error}</p>}
+        <button type="submit" className="btn" disabled={busy}>{busy ? 'Sending verification code…' : 'Register'}</button>
         <p>Already have an account? <Link to="/login">Login</Link></p>
       </form>
     </div>
   );
 };
-
 export default Register;

@@ -8,7 +8,7 @@ const ProductCard = ({ product }) => {
       <img src={product.imageUrl} alt={product.name} className="product-image" />
       <div className="product-info">
         <h3>{product.name}</h3>
-        <p className="price">₹{product.price}</p>
+        <p className="price">₹{Number(product.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</p>
         <Link to={`/product/${product._id}`} className="btn">View Details</Link>
       </div>
     </div>

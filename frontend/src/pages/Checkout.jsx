@@ -51,7 +51,7 @@ const Checkout = () => {
             <input key={key} type="text" placeholder={label} required maxLength={200} value={address[key]} onChange={e => setAddress({...address,[key]:e.target.value})} />
           ))}
           <div className="checkout-summary">
-            <h4>Demo Total: ₹{totalPrice.toFixed(2)}</h4>
+            <h4>Demo Total: ₹{totalPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h4>
             {error && <p role="alert">{error}</p>}
             <button type="submit" className="btn" disabled={busy || !cartItems.length}>{busy ? 'Placing order...' : 'Place Demo Order'}</button>
           </div>
