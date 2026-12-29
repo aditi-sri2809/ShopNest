@@ -37,17 +37,7 @@ const registerUser = async (req, res) => {
         });
 
         if (user) {
-            const otp = Math.floor(
-                100000 + Math.random() * 900000
-            ).toString();
-
-            const message = `Welcome to Ecommerce, ${name}! Thank you for registering with us. Your one time password is ${otp}`;
-
-            await sendEmail(
-                email,
-                'Welcome to E-commerce. Your OTP for registration',
-                message
-            );
+            await sendEmail(email, 'Welcome to ShopNest', `Welcome to ShopNest, ${name}! Your demo account is ready.`);
 
             return res.status(201).json({
                 _id: user._id,
