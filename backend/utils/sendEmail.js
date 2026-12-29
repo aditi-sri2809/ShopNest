@@ -12,12 +12,20 @@ async function sendEmail(to, subject, text) {
         socketTimeout: 12000
     });
     // Do not log the message, OTP, SMTP credentials, or SMTP error payload.
-    return transporter.sendMail({
+    try {
+        return await transporter.sendMail({
         from: { name: 'ShopNest', address: process.env.EMAIL_USER.trim() },
         to,
         subject,
         text
-    });
+        });
+    } catch (error) {
+        // Log only a fixed diagnostic category, never credentials or mail content.
+        const category = !isConfigured() ? 'NOT_CONFIGURED' : ['EAUTH', 'ECONNECTION', 'ETIMEDOUT', 'ESOCKET', 'EDNS', 'EENVELOPE', 'EMESSAGE', 'EPROTOCOL', 'ETLS', 'ECONNREFUSED', 'ENETUNREACH', 'ENOTFOUND', 'EAI_AGAIN'].includes(error?.code) ? error.code : 'UNKNOWN';
+        const smtpStatus = Number.isInteger(error?.responseCode) && error.responseCode >= 400 && error.responseCode <= 599 ? error.responseCode : 'none';
+        console.error(`ShopNest SMTP diagnostic: ${category}, SMTP status ${smtpStatus}`);
+        throw error;
+    }
 }
 sendEmail.isConfigured = isConfigured;
 module.exports = sendEmail;
